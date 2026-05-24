@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Shopping List</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="apple-mobile-web-app-title" content="SmartShop">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="app" class="app-container">
+        
+        <header class="app-header">
+            <h1>🛒 SmartShop</h1>
+            <nav class="main-nav">
+                <button id="nav-supermarkets" class="nav-btn active">🏪 Super</button>
+                <button id="nav-list" class="nav-btn">📝 Lista</button>
+                <button id="nav-shop" class="nav-btn">🛍️ Comprar</button>
+                <button id="nav-stats" class="nav-btn">📊 Resumen</button>
+            </nav>
+        </header>
+
+        <main id="view-list" class="view">
+            <div class="add-product-card glass-panel">
+                <h2>Añadir Producto</h2>
+                <form id="add-product-form">
+                    <div class="input-group">
+                        <input type="text" id="prod-name" placeholder="Ej: Manzanas Fuji" required>
+                    </div>
+                    <div class="input-row">
+                        <select id="prod-category" required>
+                            <option value="frescos">🍎 Frescos</option>
+                            <option value="congelados">❄️ Congelados</option>
+                            <option value="despensa">🥫 Despensa</option>
+                            <option value="limpieza">🧽 Limpieza</option>
+                            <option value="higiene">🧼 Higiene</option>
+                            <option value="mascotas">🐾 Mascotas</option>
+                            <option value="varios">📦 Varios</option>
+                        </select>
+                        <input type="number" id="prod-qty" placeholder="Cant." min="1" value="1" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="number" id="prod-est-price" placeholder="Precio aprox. € (Opcional)" step="0.01">
+                    </div>
+                    
+                    <div id="price-suggestion" class="price-suggestion hidden">
+                        <!-- Suggestion injected here -->
+                    </div>
+
+                    <button type="submit" class="btn-primary">Añadir a la lista</button>
+                </form>
+            </div>
+
+            <div id="estimated-cost-panel" class="glass-panel" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 1.1rem;">Gasto Previsto:</strong>
+                <div style="text-align: right;">
+                    <strong id="estimated-total" style="font-size: 1.3rem; color: var(--highlight);">0.00€</strong>
+                    <div id="estimated-unknowns" style="font-size: 0.8rem; color: var(--text-muted);"></div>
+                </div>
+            </div>
+
+            <div class="categories-container" id="categories-container">
+                <!-- Categories injected here -->
+            </div>
+        </main>
+
+        <main id="view-shop" class="view">
+            <div class="shop-header glass-panel">
+                <h2>Modo Compra</h2>
+                <div style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
+                    <input type="date" id="shop-date" required style="flex-grow: 1;">
+                    <button id="btn-add-extra" class="btn-primary" style="white-space: nowrap; padding: 12px 15px;">+ Añadir Extra</button>
+                </div>
+            </div>
+            <div id="shopping-list" class="shopping-list">
+                <!-- Shopping items injected here -->
+            </div>
+            
+            <div id="shop-summary" class="glass-panel" style="margin-top: 20px; display: none;">
+                <h3 style="margin-bottom: 15px; text-align: center; color: var(--primary);">📊 Resumen del Día</h3>
+                <div id="summary-categories" style="display: grid; gap: 8px; margin-bottom: 15px; font-size: 0.95rem;">
+                    <!-- Categories breakdown injected here -->
+                </div>
+                <div style="border-top: 1px solid var(--border-color); padding-top: 10px; font-size: 1.2rem; display: flex; justify-content: space-between;">
+                    <strong>Total del Día:</strong>
+                    <strong id="summary-total-price">0.00€</strong>
+                </div>
+                <div id="summary-comparison" style="margin-top: 10px; font-size: 0.9rem; text-align: center;">
+                    <!-- Comparison injected here -->
+                </div>
+                <button id="btn-reset-day" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--danger); background: rgba(239, 68, 68, 0.1); color: var(--danger); font-weight: bold; cursor: pointer; margin-top: 15px;">🗑️ Borrar compras de esta fecha</button>
+            </div>
+            </div>
+        </main>
+
+        <main id="view-supermarkets" class="view active">
+            <div class="add-product-card glass-panel" style="margin-bottom: 20px;">
+                <h2 style="margin-bottom: 15px; font-size: 1.1rem; color: var(--primary);">Añadir al Catálogo Manual</h2>
+                <form id="add-catalog-form" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <input type="text" id="cat-name" placeholder="Nombre (ej. Huevos)" required style="flex-grow: 1; min-width: 150px;">
+                    <input type="number" id="cat-price" placeholder="Precio (€)" required step="0.01" min="0" style="width: 100px;">
+                    <input type="number" id="cat-size" placeholder="Tamaño" required step="0.01" min="0" style="width: 80px;">
+                    <select id="cat-unit" required style="width: auto;">
+                        <option value="ud">Unidades</option>
+                        <option value="kg">Kg</option>
+                        <option value="g">g</option>
+                        <option value="l">Litros</option>
+                        <option value="ml">ml</option>
+                    </select>
+                    <select id="cat-supermarket" required style="width: auto;">
+                        <option value="Lidl">Lidl</option>
+                        <option value="Mercadona">Mercadona</option>
+                        <option value="Hiperdino">Hiperdino</option>
+                        <option value="Alcampo">Alcampo</option>
+                        <option value="Spar">Spar</option>
+                        <option value="Carrefour">Carrefour</option>
+                        <option value="Primor">Primor</option>
+                        <option value="Varios">Varios</option>
+                    </select>
+                    <select id="cat-category" required style="width: auto;">
+                        <option value="frescos">Frescos</option>
+                        <option value="congelados">Congelados</option>
+                        <option value="despensa">Despensa</option>
+                        <option value="limpieza">Limpieza</option>
+                        <option value="higiene">Higiene</option>
+                        <option value="mascotas">Mascotas</option>
+                        <option value="varios">Varios</option>
+                    </select>
+                    <button type="submit" class="btn-primary" style="width: 100%;">Añadir Sugerencia</button>
+                </form>
+            </div>
+
+            <div id="supermarkets-container" style="display: flex; flex-direction: column; gap: 20px;">
+                <!-- Supermarkets injected here -->
+            </div>
+        </main>
+
+        <main id="view-stats" class="view">
+            <div class="glass-panel" style="margin-bottom: 20px;">
+                <h2 style="margin-bottom: 15px; color: var(--primary); text-align: center;">Resumen Mensual</h2>
+                
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <select id="stats-category-filter" style="flex-grow: 1; font-weight: bold;">
+                        <option value="global">🌐 Total Global</option>
+                        <option value="frescos">🍎 Frescos</option>
+                        <option value="congelados">❄️ Congelados</option>
+                        <option value="despensa">🥫 Despensa</option>
+                        <option value="limpieza">🧽 Limpieza</option>
+                        <option value="higiene">🧼 Higiene</option>
+                        <option value="mascotas">🐾 Mascotas</option>
+                        <option value="varios">📦 Varios</option>
+                    </select>
+                </div>
+
+                <div id="monthly-current-total" style="background: rgba(46, 204, 113, 0.1); border: 1px solid var(--success); border-radius: 10px; padding: 15px; margin-bottom: 20px; text-align: center;">
+                    <span style="display: block; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 5px;">Gasto acumulado este mes</span>
+                    <strong id="monthly-current-total-val" style="font-size: 1.8rem; color: var(--success);">0.00€</strong>
+                </div>
+
+                <div id="monthly-comparison-msg" style="margin-bottom: 20px; font-size: 1.05rem; text-align: center;">
+                    <!-- Comparison msg injected here -->
+                </div>
+
+                <div style="position: relative; height: 300px; width: 100%;">
+                    <canvas id="monthly-chart"></canvas>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modal for Checkout Item -->
+        <div id="checkout-modal" class="modal hidden">
+            <div class="modal-content glass-panel">
+                <h3 id="checkout-item-name">Producto</h3>
+                <form id="checkout-form">
+                    
+                    <div id="checkout-extra-fields" class="hidden" style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <input type="text" id="checkout-extra-name" placeholder="Nombre del producto extra" style="margin-bottom: 10px;">
+                        <div class="input-row">
+                            <select id="checkout-extra-category">
+                                <option value="frescos">🍎 Frescos</option>
+                                <option value="congelados">❄️ Congelados</option>
+                                <option value="despensa">🥫 Despensa</option>
+                                <option value="limpieza">🧽 Limpieza</option>
+                                <option value="higiene">🧼 Higiene</option>
+                                <option value="mascotas">🐾 Mascotas</option>
+                                <option value="varios">📦 Varios</option>
+                            </select>
+                            <input type="number" id="checkout-extra-qty" placeholder="Cant." min="1" value="1">
+                        </div>
+                    </div>
+
+                    <select id="checkout-supermarket" required>
+                        <option value="">Selecciona Supermercado...</option>
+                        <option value="Lidl">Lidl</option>
+                        <option value="Mercadona">Mercadona</option>
+                        <option value="Hiperdino">Hiperdino</option>
+                        <option value="Alcampo">Alcampo</option>
+                        <option value="Spar">Spar</option>
+                        <option value="Carrefour">Carrefour</option>
+                        <option value="Primor">Primor</option>
+                    </select>
+                    <div class="input-row" style="margin-top: 10px;">
+                        <input type="number" id="checkout-size" placeholder="Tamaño/Peso (ej. 8)" step="0.01" value="1" required>
+                        <select id="checkout-unit" required>
+                            <option value="ud">Unidades</option>
+                            <option value="L">Litros (L)</option>
+                            <option value="ml">Mililitros (ml)</option>
+                            <option value="Kg">Kilos (Kg)</option>
+                            <option value="g">Gramos (g)</option>
+                        </select>
+                    </div>
+                    <input type="number" id="checkout-price" placeholder="Precio por 1 unidad (€)" step="0.01" style="margin-top: 10px;" required>
+                    <div class="modal-actions" style="margin-top: 20px;">
+                        <button type="button" id="btn-cancel-checkout" class="btn-secondary">Cancelar</button>
+                        <button type="submit" class="btn-primary">Confirmar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
